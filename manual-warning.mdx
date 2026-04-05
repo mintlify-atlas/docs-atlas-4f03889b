@@ -1,0 +1,84 @@
+---
+title: "Manual warning with /chyw"
+description: "Use the /chyw command in macros to catch out-of-range targets before you even begin casting."
+keywords: ["chyw", "macro", "range check", "out of range", "manual warning"]
+---
+
+The `/chyw` command is an advanced feature for players comfortable with macros. It lets you explicitly check range before casting, catching a scenario that Can't Heal You's automatic detection cannot.
+
+## The problem it solves
+
+Can't Heal You works by listening for the event the game fires when you attempt a spell cast, then watching for the failure that follows. This works well when you start casting and the spell fails mid-cast — but there is one case it cannot catch.
+
+<Note>
+  If your target is already out of range **before you begin casting** — and the game knows it (you'll see a red indicator on the spell icon) — the game does not attempt the cast at all. No cast event is ever sent, so Can't Heal You never sees it and cannot whisper your target.
+</Note>
+
+`/chyw` is the workaround. You put it in a macro alongside `/cast`, and it performs an explicit range check before the cast is attempted. If your target is out of range, it whispers them immediately using the same OutOfRange message and interval you have configured.
+
+## How /chyw works
+
+`/chyw` takes a spell name — with the same conditional syntax as `/cast` — and checks whether that spell is in range of your current target using the game's spell range API (`C_Spell.IsSpellInRange`).
+
+**Target priority:** If no explicit `[target=x]` option is provided, `/chyw` resolves the target in this order:
+
+1. Mouseover (if friendly and not yourself)
+2. Focus (if friendly and not yourself)
+3. Current target
+
+This is the same priority Can't Heal You uses for automatic detection.
+
+If the spell is out of range, `/chyw` whispers the target using your configured **OutOfRange** message, subject to the same **OutOfRange interval** throttle that prevents spam.
+
+<Warning>
+  `/chyw` only checks **range**. It does not check line of sight. If your target is in range but behind a pillar, `/chyw` will not whisper them — the automatic detection handles line-of-sight failures.
+</Warning>
+
+## Macro examples
+
+### Basic usage
+
+Place `/chyw` on the line immediately before your `/cast` line, using the same spell name:
+
+```text
+#showtooltip
+/chyw Greater Heal
+/cast Greater Heal
+```
+
+When you press this macro, `/chyw` checks range first. If you're out of range, your target receives a whisper. The `/cast` line fires regardless — the game will show its own error if the cast also fails.
+
+### With modifier keys
+
+`/chyw` accepts the full `/cast` conditional syntax. Mirror your `/cast` line exactly — just replace `/cast` with `/chyw`:
+
+```text
+#showtooltip
+/chyw [mod:shift] Flash Heal; Greater Heal
+/cast [mod:shift] Flash Heal; Greater Heal
+```
+
+Hold Shift to cast Flash Heal; release for Greater Heal. The range check evaluates the same conditional, so the correct spell's range is checked in each case.
+
+### With explicit targeting
+
+```text
+#showtooltip
+/chyw [target=mouseover,exists] Greater Heal; Greater Heal
+/cast [target=mouseover,exists] Greater Heal; Greater Heal
+```
+
+If a mouseover target exists, both lines use it; otherwise both fall back to your current target.
+
+<Tip>
+  The `/chyw` line should always mirror your `/cast` line exactly — just replace `/cast` with `/chyw`. This ensures the range check always tests the same spell and target that you intend to cast.
+</Tip>
+
+## Settings used
+
+`/chyw` does not have its own message or interval settings. It uses the values you have already configured for out-of-range warnings:
+
+- **OutOfRange message** — the whisper text sent to your target
+- **OutOfRange interval** — the minimum seconds between whispers to the same target
+
+You can adjust both of these in the options panel under **Spell Warnings**. Open the panel with `/chy`.

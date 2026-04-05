@@ -1,0 +1,162 @@
+---
+title: "Warnings explained"
+description: "A deep-dive into how each warning type works internally, including known limitations."
+---
+
+## How the addon detects spell failures
+
+Can't Heal You hooks into WoW's event system at the engine level rather than patching any specific addon. This means it works regardless of how you cast spells. The detection pipeline has two stages.
+
+**Stage 1 — capturing the cast**
+
+When you begin a cast, the game fires `UNIT_SPELLCAST_SENT`. Can't Heal You stores the spell name and resolves the target using the following priority:
+
+1. `mouseover` — if a friendly, non-player mouseover unit exists and it isn't already your current target
+2. `focus` — if a friendly, non-player focus unit exists
+3. `target` — fallback
+
+The target is stored as a **unit token** (e.g., `"mouseover"`, `"target"`) rather than a player name string. This avoids "secret string" comparison issues introduced in modern WoW, where `GetUnitName` may return an opaque value that cannot be compared with `==`.
+
+**Stage 2 — matching the failure**
+
+When a cast fails, the game fires `UNIT_SPELLCAST_FAILED` or `UNIT_SPELLCAST_FAILED_QUIET`, followed shortly after by `UI_ERROR_MESSAGE`. The addon waits for the `UI_ERROR_MESSAGE` event — it does **not** clear the stored target when `UNIT_SPELLCAST_FAILED` fires, because that event arrives before the error message and clearing early would lose the target context.
+
+The error message string is matched against WoW's global error constants to determine which warning to send.
+
+<Note>
+The addon compares the raw error string against WoW's built-in global constants (e.g., `ERR_OUT_OF_RANGE`), not localized text. This means it works correctly regardless of the client's display language.
+</Note>
+
+---
+
+## Warning types
+
+<AccordionGroup>
+  <Accordion title="Out of range">
+    **Trigger**: `UI_ERROR_MESSAGE` matches `ERR_OUT_OF_RANGE`
+
+    **What it means**: Your target moved out of your spell's maximum range after you started casting. The game attempted the cast but the server rejected it.
+
+    **Default message**: `I'm casting %s on you, but you're out of range!`
+
+    **Default interval**: 10 seconds (configurable per-player per warning type)
+
+    **Config key**: `DoOutOfRange` / `OutOfRange` / `OutOfRangeInterval`
+
+    ### Known limitation — pre-range detection
+
+    If your target is already out of range **before** you initiate the cast, and the game's range indicator is showing red, the game will not send the cast to the server at all. Because `UNIT_SPELLCAST_SENT` is never fired, Can't Heal You never sees the attempt and cannot warn the player.
+
+    **Workaround**: Use the `/chyw` command in a macro. It calls `C_Spell.IsSpellInRange` directly and whispers the target if they're out of range, bypassing the need for a failed cast event.
+
+    ```
+    #showtooltip
+    /chyw Greater Heal
+    /cast Greater Heal
+    ```
+
+    ### Known limitation — AoE spells
+
+    Spells that don't directly target a specific player (such as Holy Nova) will never trigger this warning. The addon can only resolve a target from `UNIT_SPELLCAST_SENT` for targeted spells.
+  </Accordion>
+
+  <Accordion title="Line of sight">
+    **Trigger**: `UI_ERROR_MESSAGE` matches `SPELL_FAILED_LINE_OF_SIGHT`
+
+    **What it means**: Your target is within range but there is terrain or an object blocking the line of sight between you and them.
+
+    **Default message**: `I'm casting %s on you, but you're not in line of sight!`
+
+    **Default interval**: 10 seconds
+
+    **Config key**: `DoLineOfSight` / `LineOfSight` / `LineOfSightInterval`
+
+    Line of sight failures always involve a genuine cast attempt, so the pre-range limitation does not apply here.
+  </Accordion>
+
+  <Accordion title="Buff bounced">
+    **Trigger**: `UI_ERROR_MESSAGE` matches `SPELL_FAILED_AURA_BOUNCED`
+
+    **What it means**: You tried to apply a buff, but the target already has a more powerful version of that buff active (e.g., a higher-rank or talent-enhanced version).
+
+    **Default message**: `I'm casting %s on you, but a more powerful version is already on you.`
+
+    **Default interval**: 30 seconds
+
+    **Config key**: `DoAuraBounced` / `AuraBounced` / `AuraBouncedInterval`
+
+    This warning is disabled by default. It is most useful for utility buffs (Arcane Intellect, Mark of the Wild, etc.) where multiple players may be buffing the same target.
+  </Accordion>
+
+  <Accordion title="Interrupted">
+    **Trigger**: `UI_ERROR_MESSAGE` matches `SPELL_FAILED_INTERRUPTED` or `SPELL_FAILED_INTERRUPTED_COMBAT`
+
+    **What it means**: Your cast was interrupted while in progress.
+
+    **Default message**: `I was interrupted while casting %s on you!`
+
+    **Default interval**: 10 seconds
+
+    **Config key**: `DoInterrupted` / `Interrupted` / `InterruptedInterval`
+
+    ### Movement filter
+
+    The addon checks `GetUnitSpeed("player")` at the moment the error fires. The warning only fires when **both** conditions are met:
+    1. Your movement speed is zero (you are completely stationary)
+    2. You are in combat (`PLAYER_REGEN_DISABLED` has fired and `PLAYER_REGEN_ENABLED` has not)
+
+    If either condition is false — you are moving for any reason, or you are out of combat — the warning is suppressed. This means the Interrupted warning never fires outside of combat.
+
+    ### Known limitation — knockback
+
+    The movement speed check cannot distinguish voluntary movement from an involuntary knockback. If an enemy ability launches you through the air, your speed will be non-zero at the moment the interrupted error fires and the addon will suppress the warning.
+
+    ### Known limitation — silence and stun timing
+
+    WoW does not always fire `PLAYER_CONTROL_LOST` immediately when you are silenced or stunned. The Incapacitated warning (a separate warning type) may therefore not fire until you actually attempt to cast. Similarly, `PLAYER_CONTROL_GAINED` may be delayed until you successfully cast a spell.
+  </Accordion>
+
+  <Accordion title="Target immune">
+    **Trigger**: `UI_ERROR_MESSAGE` matches `SPELL_FAILED_IMMUNE` or `SPELL_FAILED_TARGETS_IMMUNE`
+
+    **What it means**: The target is currently immune to the spell — for example, a paladin with Divine Shield active.
+
+    **Default message**: `I tried to cast %s on you but you're immune!`
+
+    **Default interval**: 30 seconds
+
+    **Config key**: `DoImmune` / `Immune` / `ImmuneInterval`
+
+    This warning is disabled by default. The addon checks for both `SPELL_FAILED_IMMUNE` and `SPELL_FAILED_TARGETS_IMMUNE` because WoW uses either constant depending on the source of the immunity.
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Throttling (intervals)
+
+Each warning type has its own interval setting, measured in seconds. A warning will not repeat for the same player and warning type until the interval has elapsed.
+
+The throttle key is constructed as:
+
+```
+playerName .. "_" .. warningType
+```
+
+For example, a range warning to `Tankname-Realm` uses the key `TanknameRealm_outofrange`. A line of sight warning to the same player uses a separate key, `TanknameRealm_lineofsight`, and throttles independently.
+
+**All timestamps are cleared when you enter or leave combat** (`PLAYER_REGEN_DISABLED` / `PLAYER_REGEN_ENABLED`). This means interval timers reset at the start and end of every pull.
+
+---
+
+## Target resolution priority
+
+When `UNIT_SPELLCAST_SENT` fires, the addon resolves your target in this order:
+
+| Priority | Unit token | Condition |
+|----------|-----------|-----------|
+| 1 | `mouseover` | Exists, is friendly, is not you, and is not already your current target |
+| 2 | `focus` | Exists, is friendly, and is not you |
+| 3 | `target` | Fallback — always used if neither of the above applies |
+
+This priority ensures that if you click a unit frame (setting `mouseover`) while your persistent `target` is an enemy, the addon correctly identifies the player you were trying to heal.

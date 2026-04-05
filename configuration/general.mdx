@@ -1,0 +1,57 @@
+---
+title: "General"
+description: "Master switch and global behavior settings for Can't Heal You."
+---
+
+The **General** section controls whether the addon is active at all, which players it will whisper, and in what game contexts it operates. These settings apply across every warning type.
+
+<Note>
+  Settings are saved per character via `SavedVariablesPerCharacter`. Each of your characters has its own independent configuration stored in `CHYconfig`.
+</Note>
+
+## Settings
+
+### Active (master switch)
+
+**Config key:** `CHYconfig.Active` — **Default:** enabled
+
+Turns all addon notifications on or off. When unchecked, Can't Heal You becomes completely silent — no whispers, no broadcasts — regardless of any other setting. Use this when you want to temporarily disable the addon without losing your configuration.
+
+---
+
+### Only when healer
+
+**Config key:** `CHYconfig.OnlyWhenHealer` — **Default:** disabled
+
+When enabled, the addon only sends warnings if it detects that you are currently in a healer role. Healer status is determined in two ways:
+
+- **Specialization:** Your active spec's role is checked using `GetSpecializationRole`. If the role is `HEALER`, warnings are active.
+- **Group-assigned role:** If you are in a party or raid and have been assigned the healer role (via the Blizzard role assignment UI), that assignment also activates warnings — even if your spec's default role is not `HEALER`.
+
+Healer status updates automatically when you change specializations, receive a role assignment, or enter the world.
+
+<Tip>
+  Leave this disabled if you play a hybrid spec (such as Balance Druid filling a healer slot) and want to receive warnings regardless of your spec's automatic role classification.
+</Tip>
+
+---
+
+### Only Party/Raid/Guild
+
+**Config key:** `CHYconfig.OnlyPartyRaidGuild` — **Default:** enabled
+
+When enabled, Can't Heal You only whispers players who are in your party, raid, or guild. Players outside those groups are never contacted, even if your spell fails on them.
+
+This is the recommended setting for most content. Disable it only if you want the addon to whisper anyone — for example, when healing strangers in open-world scenarios.
+
+<Note>
+  The addon handles both home and instance (LFG/Dungeon Finder) groups correctly. Group membership is checked across both `LE_PARTY_CATEGORY_HOME` and `LE_PARTY_CATEGORY_INSTANCE`, so this setting works in manually formed groups and in Dungeon Finder groups alike.
+</Note>
+
+---
+
+### In Battlegrounds
+
+**Config key:** `CHYconfig.InBattlegrounds` — **Default:** enabled
+
+Controls whether whispers and broadcasts are sent while you are in a battleground. Uncheck this to suppress all notifications during PvP battleground content while keeping them active everywhere else.

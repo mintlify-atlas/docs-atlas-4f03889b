@@ -1,0 +1,73 @@
+---
+title: "Introduction"
+description: "Can't Heal You is a World of Warcraft addon that automatically whispers players when your heal or buff fails — so they know to reposition without you losing a moment of focus."
+keywords: ["wow addon", "healer", "whisper", "out of range", "line of sight", "buff", "cant heal you"]
+---
+
+In fast-paced combat, there's no time to type out "move in, you're out of range" every time a heal fails. **Can't Heal You** handles that for you. When a spell fails because your target is out of range, behind terrain, immune, or for several other reasons, the addon automatically whispers them — telling them exactly what you tried to cast and why it didn't land.
+
+## Who it's for
+
+Can't Heal You is primarily designed for healers, but it works for anyone casting targeted buffs. If you're a Mage handing out Arcane Intellect, a Paladin applying Blessings, or a Druid tossing out Innervates, the addon covers you too. Any spell that directly targets a friendly player can trigger a warning.
+
+By default, the addon only sends warnings when you are in a healer specialization or have been assigned the healer role in your group. You can disable that restriction in the options panel if you want it active regardless of your spec.
+
+## The problem it solves
+
+Every healer knows the scenario: you're mid-cast on a tank, the cast fails because they walked behind a pillar, and by the time you've typed anything they've already died wondering why their health bar stopped moving. Line-of-sight breaks, range creep, and cast interruptions happen constantly in modern content — and they're out of your control.
+
+Can't Heal You bridges that communication gap automatically, so your target gets the message the moment the failure happens, not ten seconds later when you have a chance to explain.
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="Out of range warnings" icon="arrows-left-right">
+    Whispers the target when your spell fails because they moved out of range mid-cast. Configurable message and throttle interval.
+  </Card>
+  <Card title="Line of sight warnings" icon="eye-slash">
+    Notifies players who step behind pillars, walls, or other terrain that breaks your line of sight.
+  </Card>
+  <Card title="Buff bounced" icon="arrow-right-arrow-left">
+    Tells players when you try to buff them but a more powerful version of that buff is already active on them.
+  </Card>
+  <Card title="Interrupted cast" icon="ban">
+    Whispers your target when your cast is interrupted by enemy action while you're in combat and stationary.
+  </Card>
+  <Card title="Target immune" icon="shield">
+    Notifies players when they have a buff or mechanic making them immune to your spell.
+  </Card>
+  <Card title="Incapacitated" icon="person-falling">
+    Broadcasts to your party or raid when you're stunned, silenced, charmed, or otherwise unable to cast.
+  </Card>
+  <Card title="Low mana" icon="battery-quarter">
+    Broadcasts a warning to your entire group when your mana drops below a configurable percentage threshold.
+  </Card>
+  <Card title="External cooldowns" icon="clock">
+    Announces to your group when you use a defensive external cooldown — Ironbark, Pain Suppression, Life Cocoon, Blessing of Protection, and more.
+  </Card>
+</CardGroup>
+
+## How it works
+
+Can't Heal You listens to game-level spell events rather than intercepting addon actions. When you cast a spell, the addon tracks the target and the cast ID. If the game reports a failure — out of range, line of sight blocked, immune target — the addon matches that failure to the in-progress cast and fires a whisper to your target with the spell name and failure reason.
+
+Because it works at the game event level, it's compatible with all healing and casting addons: Healbot, Grid, Grid2, VuhDo, ElvUI, Clique, and the default Blizzard raid frames all work without any extra configuration.
+
+To avoid spamming strangers, the addon checks whether the target is in your party, raid, or guild before sending anything. You can turn that check off in the options panel if you want.
+
+Each of your characters has its own independent configuration, stored separately in `CHYconfig` as a per-character saved variable.
+
+<Note>
+  Can't Heal You uses Blizzard's internal event and error names, so it works correctly regardless of the language your client is running in.
+</Note>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Download and install the addon from CurseForge or Wago.io
+  </Card>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    See what works out of the box and open the options panel for the first time
+  </Card>
+</CardGroup>

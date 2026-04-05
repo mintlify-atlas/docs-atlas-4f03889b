@@ -1,0 +1,91 @@
+---
+title: "Externals"
+description: "Configure group announcements when you successfully cast an external defensive cooldown on another player."
+---
+
+The **Externals** section controls announcements sent to your group when you successfully cast an external cooldown on another player. This lets your raid or party know that a defensive has been used so they can account for it in their strategy.
+
+---
+
+## Announce externals
+
+| Setting | Key | Default |
+|---|---|---|
+| Enabled | `CHYconfig.DoExternalCDs` | `true` |
+| Message | `CHYconfig.ExternalCD` | `>> Used %s on %s! <<` |
+| Interval | `CHYconfig.ExternalCDInterval` | `0` (no throttle) |
+
+When you cast one of the tracked external cooldowns and the spell lands successfully, Can't Heal You broadcasts a message to your group. The default interval of `0` means the addon announces every single cast — there is no throttle by default. Set a higher value if you want to suppress announcements for rapid successive casts.
+
+The message supports two `%s` placeholders:
+
+- **First `%s`** — replaced with the name of the spell cast
+- **Second `%s`** — replaced with the name of the player you cast it on
+
+**Example broadcast:**
+
+```
+>> Used Ironbark on Thrall! <<
+```
+
+<Note>
+  Externals are only announced when cast on **another player**. Casting a tracked spell on yourself does not trigger an announcement. The target must also be a player character — NPC targets are ignored.
+</Note>
+
+---
+
+## Tracked spells
+
+The following spells are tracked. When you successfully cast any of these on another player, an announcement is sent to your group.
+
+<CardGroup cols={2}>
+  <Card title="Ironbark" icon="tree">
+    **Spell ID:** 102342
+
+    **Class:** Druid
+
+    Reduces the target's damage taken by 20% for 12 seconds.
+  </Card>
+  <Card title="Pain Suppression" icon="shield-halved">
+    **Spell ID:** 33206
+
+    **Class:** Priest (Discipline)
+
+    Reduces the target's damage taken by 40% for 8 seconds.
+  </Card>
+  <Card title="Guardian of Ancient Kings" icon="person-rays">
+    **Spell ID:** 86659
+
+    **Class:** Paladin (Holy)
+
+    Reduces the target's damage taken by 50% for 8 seconds.
+  </Card>
+  <Card title="Blessing of Protection" icon="hand">
+    **Spell ID:** 1022
+
+    **Class:** Paladin
+
+    Protects the target from Physical damage and removes movement-impairing effects for 10 seconds.
+  </Card>
+  <Card title="Blessing of Sacrifice" icon="handshake-simple">
+    **Spell ID:** 6940
+
+    **Class:** Paladin
+
+    Redirects 30% of damage taken by the target to the caster for 12 seconds.
+  </Card>
+  <Card title="Life Cocoon" icon="egg">
+    **Spell ID:** 116849
+
+    **Class:** Monk (Mistweaver)
+
+    Encases the target in a cocoon, absorbing a large amount of damage and increasing all heal over time effects on them for 12 seconds.
+  </Card>
+  <Card title="Innervate" icon="bolt">
+    **Spell ID:** 29166
+
+    **Class:** Druid
+
+    Causes the target to regenerate 4% of their total mana over 10 seconds.
+  </Card>
+</CardGroup>

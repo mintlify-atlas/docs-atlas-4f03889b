@@ -1,0 +1,46 @@
+---
+title: "Changelog"
+description: "What changed in each release of Can't Heal You."
+---
+
+<Note>
+Version numbers are managed via the `@project-version@` token in the `.toc` file. This token is replaced by the CurseForge or Wago packager at publish time and is not hardcoded in the source. For the latest version number, check the addon's page on [Wago.io](https://addons.wago.io/addons/canthealyou) or [CurseForge](https://www.curseforge.com/wow/addons/cant-heal-you-for-midnight).
+</Note>
+
+---
+
+## WoW Midnight update
+
+*Updated by Kroth (Haomarush). Original addon by Travis S. Casey.*
+
+This update rewrote the addon's internals for compatibility with WoW Midnight (Interface `120001`, build `12.0.1.66192`) and added several new features.
+
+### API modernization
+
+- Updated the interface version to `120001` for WoW Midnight.
+- Replaced the deprecated `VARIABLES_LOADED` event with `ADDON_LOADED` (with an addon name check) for initialization.
+- Replaced the deprecated `GetSpellInfo` with `C_Spell.GetSpellInfo`. The old API is kept as a fallback for non-Midnight clients.
+- Replaced the deprecated `IsSpellInRange` with `C_Spell.IsSpellInRange`. The old API is kept as a fallback.
+- Replaced the deprecated `GetAddOnMetadata` with `C_AddOns.GetAddOnMetadata`. The old API is kept as a fallback.
+- Replaced `InterfaceOptions_AddCategory` with `Settings.RegisterCanvasLayoutCategory` and `Settings.RegisterAddOnCategory`, which is required for the **Game Menu → Interface → AddOns** panel in Midnight.
+
+### New features
+
+- Added registration with `AddonCompartmentFrame` so the addon appears in the minimap addon compartment button (introduced in WoW 10.0).
+- Added per-warning-type interval settings. Previously, a single global interval controlled all whisper throttling. Each warning type now has its own interval field in the options panel.
+- Added the **Target Immune** warning (`DoImmune`), which whispers a player when they are immune to your spell. Handles both `SPELL_FAILED_IMMUNE` and `SPELL_FAILED_TARGETS_IMMUNE`.
+- Added the **Low Mana** broadcast (`DoLowMana`), which announces to your group when your mana drops below a configurable percentage threshold. Includes a hysteresis buffer of 5% to prevent rapid toggling near the threshold.
+- Added **External Cooldown** announcements (`DoExternalCDs`), which broadcast to the group when you successfully cast an external cooldown (Ironbark, Pain Suppression, Guardian of Ancient Kings, Blessing of Protection, Blessing of Sacrifice, Life Cocoon, Innervate) on a player.
+- Added LFG / dungeon finder group support. The addon now explicitly checks `LE_PARTY_CATEGORY_INSTANCE` in addition to `LE_PARTY_CATEGORY_HOME` so it works in groups formed through the group finder. Instance parties receive broadcasts via `INSTANCE_CHAT`.
+
+### Options panel redesign
+
+- Replaced the flat single-page options layout with a sidebar UI containing four sections: **General**, **Spell Warnings**, **Status Warnings**, and **Externals**.
+- Added a **Save & Close** button. The panel is now a standalone draggable popup window rather than an embedded Interface Options page.
+
+### Bug fixes
+
+- Fixed a typo: the event was incorrectly registered as `UNIT_SPELLCAST_CHANNELED_STOP` in the original. The correct event name is `UNIT_SPELLCAST_CHANNEL_STOP`.
+- Removed the `TAXIMAP_OPENED` event registration, which had no handler and was registered unnecessarily.
+- Replaced stored target player names with unit tokens (`"target"`, `"mouseover"`, `"focus"`). Modern WoW's `GetUnitName` can return opaque "secret strings" that cannot be compared with `==`. Storing the unit token and resolving the name only when needed avoids this issue.
+- Fixed a potential nil crash in `DoTheWarn` when the spell name could not be resolved — the spell now defaults to `"?"` rather than causing a `string.format` error.

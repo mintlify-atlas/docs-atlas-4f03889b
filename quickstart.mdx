@@ -1,80 +1,135 @@
 ---
 title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+description: "Go from a fresh install to a working addon in a few minutes. Learn what's enabled by default and how to open the options panel."
+keywords: ["quickstart", "setup", "configuration", "chy", "options panel", "default settings"]
 ---
 
-## Get started in three steps
+Can't Heal You works out of the box with sensible defaults. You don't need to configure anything to start receiving warnings — but it's worth spending two minutes in the options panel to make sure the behavior matches how you play.
 
-Get your documentation site running locally and make your first customization.
+## What works out of the box
 
-### Step 1: Set up your local environment
+The following settings are active the moment you log in for the first time:
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+| Warning | Default |
+|---|---|
+| Out of range | **On** |
+| Line of sight | **On** |
+| Only Party/Raid/Guild | **On** (won't whisper strangers) |
+| External cooldown announcements | **On** |
+| Only When Healer | **Off** (active for any spec) |
+| Buff bounced (AuraBounced) | Off |
+| Interrupted | Off |
+| Incapacitated (LostControl) | Off |
+| Target immune | Off |
+| Low mana | Off |
 
-### Step 2: Deploy your changes
+With the defaults, Can't Heal You will immediately whisper party, raid, or guild members when your spell fails due to range or line of sight. It will also announce to your group when you use an external cooldown like Ironbark or Pain Suppression.
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+<Note>
+  Each of your characters has its own independent configuration. Changing settings on one character does not affect your other characters. Settings are stored per-character in the `CHYconfig` saved variable.
+</Note>
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+## What a whisper looks like
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+When a warning fires, your target receives a whisper in this format:
 
-### Step 3: Go live
+**Out of range** (with e.g. Greater Heal):
+```
+I'm casting Greater Heal on you, but you're out of range!
+```
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+**Line of sight** (with e.g. Rejuvenation):
+```
+I'm casting Rejuvenation on you, but you're not in line of sight!
+```
+
+The spell name is automatically substituted from the failed cast — the `%s` placeholder in the message template is filled with the actual spell name. You can change these message templates to anything you like in the options panel.
+
+## Opening the options panel
+
+<Steps>
+  <Step title="Type /chy in chat">
+    Open any chat box and type `/chy`, then press Enter. The **Can't Heal You** options panel opens. Type `/chy` again to close it. You can also drag the panel to reposition it anywhere on your screen.
+
+    ```
+    /chy
+    ```
+
+    Alternatively, navigate to **Game Menu > Interface > AddOns** and select **Can't Heal You** from the list.
+  </Step>
+  <Step title="Review the General section">
+    The panel opens on the **General** tab. Here you'll find the master on/off switch, the **Only When Healer** toggle, the **Only Party/Raid/Guild** filter, and the option to enable or disable whispers in battlegrounds.
+
+    If you want Can't Heal You to be active regardless of your specialization, uncheck **Only When Healer**.
+  </Step>
+  <Step title="Review Spell Warnings">
+    Click **Spell Warnings** in the sidebar. This section controls per-cast whispers:
+
+    - **Out of Range** — enabled by default
+    - **Line of Sight** — enabled by default
+    - **Buff Bounced** — off by default; enable if you want players notified when a higher-rank buff is already on them
+    - **Interrupted** — off by default; enable to whisper targets when your cast is interrupted by enemy action
+
+    Each warning has an editable message field and a throttle interval (in seconds) that prevents the same warning from firing repeatedly in a short window.
+  </Step>
+  <Step title="Review Status Warnings">
+    Click **Status Warnings** in the sidebar. This section controls broadcast messages sent to your entire group:
+
+    - **Incapacitated** — off by default; broadcasts when you're stunned or otherwise unable to cast
+    - **Target Immune** — off by default; whispers a player when your spell can't land because they're immune
+    - **Low Mana** — off by default; broadcasts when your mana drops below a configurable percentage threshold
+  </Step>
+  <Step title="Review Externals">
+    Click **Externals** in the sidebar. This section controls the external cooldown announcement feature, which is enabled by default.
+
+    When you cast an external defensive cooldown on a player — Ironbark, Pain Suppression, Life Cocoon, Blessing of Protection, Blessing of Sacrifice, Guardian of Ancient Kings, or Innervate — the addon broadcasts a message to your group so everyone knows a cooldown was used and on whom.
+
+    The default message format is:
+
+    ```
+    >> Used {Spell Name} on {Player Name}! <<
+    ```
+  </Step>
+  <Step title="Save your changes">
+    Click **Save & Close** to apply your changes. Settings take effect immediately — there's no need to reload the UI.
+  </Step>
+</Steps>
+
+## Testing that it works
+
+The easiest way to confirm Can't Heal You is active is to ask a party member to move to the edge of your healing range while you cast on them. When the cast fails, they should receive a whisper within a second.
+
+If you want a quick solo test without grouping up:
+
+1. Target a friendly player in a city.
+2. Cast a healing spell on them from outside your range.
+3. Check whether they received a whisper.
+
+<Note>
+  The automatic range detection only fires if the game attempts the cast and fails. If your target is already clearly out of range when you click — shown by a red out-of-range indicator on the spell icon — the game cancels the cast before attempting it and Can't Heal You never sees it. See the `/chyw` workaround below for this case.
+</Note>
+
+## Advanced: forced range checking with /chyw
+
+<Tip>
+  The `/chyw` command lets you pre-check range before casting, which catches cases where the game never attempts the cast at all. Use it in a macro alongside your heal spell:
+
+  ```
+  #showtooltip
+  /chyw Greater Heal
+  /cast Greater Heal
+  ```
+
+  `/chyw` accepts all the same options as `/cast` — modifier keys, targeting flags, and so on — so you can mirror your existing `/cast` line exactly and just change the command. If your target is out of range when the macro fires, Can't Heal You sends the whisper immediately.
+</Tip>
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Configuration" icon="sliders" href="/configuration/general">
+    Dive into all available settings across each options panel section
+  </Card>
+  <Card title="Commands" icon="terminal" href="/commands">
+    Full reference for /chy and /chyw slash commands
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

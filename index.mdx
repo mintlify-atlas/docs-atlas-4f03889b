@@ -1,97 +1,73 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Can't Heal You"
+description: "A World of Warcraft addon that automatically whispers players when you can't heal or buff them — so they know to move into range or line of sight."
 ---
 
-## Setting up
+Never let a teammate wonder why their health bar isn't moving again. **Can't Heal You** detects when your spells fail due to range, line-of-sight, interruptions, or other conditions, and automatically whispers the affected player so they can act on it.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install Can't Heal You from CurseForge or Wago.io in seconds
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Get up and running with the default configuration
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Configuration" icon="sliders" href="/configuration/general">
+    Customize every warning type, message, and throttle interval
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Commands & Macros" icon="terminal" href="/commands">
+    Slash commands and the /chyw macro for manual range checks
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What Can't Heal You does
 
-Everything you need to create world-class documentation.
+When you try to cast a heal or buff and it fails, Can't Heal You automatically whispers your target to tell them what happened — so you can keep your focus on the fight while they reposition.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
+<CardGroup cols={2}>
+  <Card title="Out of range" icon="arrows-left-right">
+    Whispers the target when your spell fails because they've moved out of range mid-cast
   </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
+  <Card title="Line of sight" icon="eye-slash">
+    Notifies players who step behind pillars or terrain that breaks your line of sight
   </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
+  <Card title="Buff bounced" icon="arrow-right-arrow-left">
+    Tells players when you try to buff them but a higher-rank version is already active
   </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
+  <Card title="Interrupted" icon="ban">
+    Whispers your target when your cast is interrupted by enemy action in combat
   </Card>
-</Columns>
+  <Card title="Target immune" icon="shield">
+    Notifies players when they have a buff or mechanic making them immune to your spell
+  </Card>
+  <Card title="Low mana" icon="battery-quarter">
+    Broadcasts a warning to your entire group when your mana drops below your threshold
+  </Card>
+  <Card title="Incapacitated" icon="person-falling">
+    Announces to your party or raid when you're stunned, silenced, or otherwise unable to cast
+  </Card>
+  <Card title="External cooldowns" icon="clock">
+    Announces to your group when you use an external defensive cooldown like Ironbark or Pain Suppression
+  </Card>
+</CardGroup>
 
-## Need inspiration?
+## How to get started
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Steps>
+  <Step title="Download the addon">
+    Get Can't Heal You from [Wago.io](https://addons.wago.io/addons/canthealyou) or [CurseForge](https://www.curseforge.com/wow/addons/cant-heal-you-for-midnight) and install it with your addon manager.
+  </Step>
+  <Step title="Log in to the game">
+    The addon activates automatically on login. No initial setup is required — default settings cover the most common scenarios.
+  </Step>
+  <Step title="Open the options panel">
+    Type `/chy` in chat to open the configuration panel. From here you can enable or disable individual warning types, customize message text, and adjust throttle intervals.
+  </Step>
+  <Step title="Start healing">
+    Play normally. Can't Heal You runs silently in the background and only speaks up when something prevents you from healing your target.
+  </Step>
+</Steps>
+
+<Note>
+  Can't Heal You works with all healing addons — Healbot, Grid, Grid2, VuhDo, ElvUI frames, and native Blizzard raid frames — since it detects game-level spell events rather than addon-specific actions.
+</Note>

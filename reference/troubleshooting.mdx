@@ -1,0 +1,100 @@
+---
+title: "Troubleshooting"
+description: "Solutions to common problems with Can't Heal You."
+---
+
+<AccordionGroup>
+  <Accordion title="I'm not getting any whispers at all">
+    Work through these checks in order:
+
+    **1. Verify the master switch is on**
+
+    Type `/chy` to open the options panel. On the **General** tab, make sure the **Master Switch** checkbox is checked. If it is unchecked, all warnings are suppressed regardless of any other setting.
+
+    **2. Check "Only When Healer"**
+
+    If **Only When Healer** is checked, the addon will only send warnings when your current specialization has the Healer role, or when you have been assigned the healer role in your group. If you are playing a non-healer spec and this option is on, no warnings will be sent.
+
+    **3. Check "Only Party/Raid/Guild"**
+
+    If **Only Party/Raid/Guild** is checked (the default), you will not receive whisper triggers for players who are not in your party, raid, or guild. If you are trying to buff a stranger, this setting will prevent any warning.
+
+    **4. Check "In Battlegrounds"**
+
+    If you are in a battleground and **In Battlegrounds** is unchecked, all warnings are suppressed in that context.
+  </Accordion>
+
+  <Accordion title="I'm not getting out of range warnings">
+    **1. Check the "Out of Range?" setting**
+
+    Open `/chy` and go to the **Spell Warnings** tab. Make sure **Out of Range?** is checked.
+
+    **2. Understand the pre-range limitation**
+
+    If your target is already out of range **before** you press the cast button, and the game's spell icon is showing a red range indicator, the game will not attempt the cast. Because no cast attempt is made, Can't Heal You never sees the event and cannot send a warning.
+
+    To cover this case, add `/chyw` to your healing macro:
+
+    ```
+    #showtooltip
+    /chyw Greater Heal
+    /cast Greater Heal
+    ```
+
+    `/chyw` checks range directly using `C_Spell.IsSpellInRange` and will whisper the target immediately if they are out of range, without needing a failed cast.
+
+    **3. Confirm the cast was actually attempted**
+
+    The addon requires that a cast was initiated and then failed. If you never pressed the cast button — or if the game rejected the cast before sending it — there is nothing to detect.
+  </Accordion>
+
+  <Accordion title="I'm getting too many repeated warnings (spam)">
+    Each warning type has its own interval setting that controls how many seconds must pass before the same warning is sent to the same player again. The default is 10 seconds for out of range, line of sight, and interrupted warnings, and 30 seconds for buff bounced, immune, and incapacitated warnings.
+
+    To reduce spam, increase the interval value for the relevant warning type in the options panel. The interval is per-player and per-warning-type, so raising it for one type does not affect others.
+
+    Note that all interval timers reset when you enter or leave combat, so warnings can repeat at the start of each pull even if you increased the interval.
+  </Accordion>
+
+  <Accordion title="I was knocked back but got no interrupted warning">
+    This is a known limitation. The addon detects voluntary movement interrupts by checking `GetUnitSpeed("player")` at the moment the interrupted error fires. If your movement speed is greater than zero, the addon assumes you moved voluntarily and suppresses the warning.
+
+    A knockback also puts you in motion, so `GetUnitSpeed` returns a non-zero value and the warning is suppressed just the same. WoW does not provide a way for addons to distinguish a knockback from deliberate movement.
+
+    See [Warnings explained](/reference/warnings-explained) for more detail on how interrupted detection works.
+  </Accordion>
+
+  <Accordion title="The Incapacitated warning fired when I took a flight path">
+    This should be fixed. When WoW loads you onto a flight path, it fires `PLAYER_CONTROL_LOST` before `UnitOnTaxi("player")` returns `true`. The addon works around this by recording the timestamp when `TAXIMAP_CLOSED` fires and ignoring any `PLAYER_CONTROL_LOST` event that arrives within 2 seconds of that timestamp.
+
+    If you are still seeing the warning fire on flight paths, there may be an edge case where the taxi map closes and control is lost more than 2 seconds apart. If this happens, please report it at the [GitHub repository](https://github.com/mlaplante/canthealyou).
+  </Accordion>
+
+  <Accordion title="My config disappeared or reset to defaults">
+    Can't Heal You includes a corruption check that runs every time the addon loads. If all of the main message fields in your saved config are simultaneously empty strings, the addon treats this as a corrupted config file and resets to defaults. This is intentional — it prevents the addon from operating with blank messages that would spam empty whispers.
+
+    If your config was reset unexpectedly and you want to restore it:
+
+    - Check your WoW `SavedVariables` folder for a backup of `CantHealYou_Config.lua` or `CHYconfig.lua`.
+    - Reconfigure the addon manually through `/chy`.
+
+    To prevent this from happening again, avoid clearing all message fields at the same time. If you want to disable a warning type, uncheck its checkbox rather than deleting the message text.
+
+    You can also reset manually at any time:
+
+    - `/chy reset` — resets this character's config to defaults
+    - `/chy resetall` — resets this character's config **and** the global defaults used for new characters
+  </Accordion>
+
+  <Accordion title="How do I diagnose timing or event problems?">
+    Type `/chy debug` to toggle debug mode. When debug mode is on, the addon prints a line to your chat for every event it processes. This includes:
+
+    - The event name and arguments
+    - The resolved target unit token
+    - The spell name stored when `UNIT_SPELLCAST_SENT` fired
+    - Which warning (if any) was triggered
+    - Throttle checks (when a warning was suppressed due to the interval)
+
+    To turn debug mode off, type `/chy debug` again. Debug output is not saved between sessions.
+  </Accordion>
+</AccordionGroup>

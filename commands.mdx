@@ -1,0 +1,122 @@
+---
+title: "Commands"
+description: "All slash commands available in Can't Heal You."
+keywords: ["slash commands", "chy", "options panel", "debug", "reset"]
+---
+
+Can't Heal You registers two slash commands: `/chy` for general options and control, and `/chyw` for manual range checking in macros. This page covers `/chy` and its subcommands. See [Manual warning with /chyw](/manual-warning) for the `/chyw` command.
+
+## Opening the options panel
+
+The quickest way to open the options panel is the bare `/chy` command with no arguments. Running it again closes the panel — it toggles.
+
+```text
+/chy
+```
+
+You can also open the panel from **Game Menu > Interface > Addons** tab. Can't Heal You registers itself there via the Settings API, so it appears alongside other addon settings.
+
+Once the panel is open, you can drag it to reposition it anywhere on screen. Click **Save & Close** to apply your changes and dismiss the panel.
+
+## All /chy commands
+
+<AccordionGroup>
+  <Accordion title="/chy — toggle the options panel">
+    ```text
+    /chy
+    ```
+
+    Opens the options panel if it is closed, or closes it if it is already open. This is the same as clicking through **Game Menu > Interface > Addons**.
+
+    **When to use it:** Any time you want to change a setting, adjust a message, or enable or disable a warning type.
+  </Accordion>
+
+  <Accordion title="/chy help — print available commands">
+    ```text
+    /chy help
+    ```
+
+    Prints the full command reference to your chat window. The output looks like this:
+
+    ```text
+    Can't Heal You vX.X.X commands:
+      /chy — open/close options panel
+      /chy help — show this help text
+      /chy debug — toggle debug mode
+      /chy reset — reset this character's config to defaults
+      /chy resetall — reset all characters' config to defaults
+      /chyw [spell] — manually test if target is in range of [spell]
+    ```
+
+    **When to use it:** When you can't remember a command and don't want to leave the game to look it up.
+  </Accordion>
+
+  <Accordion title="/chy debug — toggle debug mode">
+    ```text
+    /chy debug
+    ```
+
+    Toggles debug mode on or off. When debug mode is on, Can't Heal You prints diagnostic output to your chat window for every event it processes — spell casts, failures, error messages, range checks, whisper decisions, and more.
+
+    The addon confirms the state change:
+
+    ```text
+    Can't Heal You: Debug on.
+    ```
+
+    or
+
+    ```text
+    Can't Heal You: Debug off.
+    ```
+
+    **When to use it:** When a warning isn't firing (or fires unexpectedly) and you want to see what the addon is seeing. Disable it when you're done — the output is verbose during active play.
+  </Accordion>
+
+  <Accordion title="/chy reset — reset this character's config">
+    ```text
+    /chy reset
+    ```
+
+    Resets the current character's configuration to the default values. Any messages you have customized, intervals you have adjusted, or toggles you have changed are reverted.
+
+    The addon confirms:
+
+    ```text
+    Can't Heal You: Config reset.
+    ```
+
+    **When to use it:** When you've made changes you don't want to keep, or if the config has become corrupted and warnings stop working. This only affects the character you are currently logged in on — other characters are not changed.
+  </Accordion>
+
+  <Accordion title="/chy resetall — reset all characters' config">
+    ```text
+    /chy resetall
+    ```
+
+    Resets the current character's configuration **and** the global default configuration used when a new character uses Can't Heal You for the first time.
+
+    The addon confirms:
+
+    ```text
+    Can't Heal You: Config reset.
+    ```
+
+    **When to use it:** When you want to start completely fresh across all characters, or when the global defaults have drifted from what you want new characters to inherit.
+
+    <Warning>
+      This resets the global defaults used for new characters. Existing characters other than the current one keep their own saved configurations — they are not affected by `resetall`.
+    </Warning>
+  </Accordion>
+</AccordionGroup>
+
+## Command summary
+
+| Command | What it does |
+|---|---|
+| `/chy` | Opens or closes the options panel |
+| `/chy help` | Prints available commands to chat |
+| `/chy debug` | Toggles debug mode on or off |
+| `/chy reset` | Resets this character's config to defaults |
+| `/chy resetall` | Resets this character's config and the global defaults |
+| `/chyw [spell]` | Manually checks range and whispers if out of range — see [Manual warning](/manual-warning) |

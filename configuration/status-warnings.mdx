@@ -1,0 +1,67 @@
+---
+title: "Status warnings"
+description: "Configure broadcasts sent to your group when your healing is disrupted by incapacitation, immunity, or low mana."
+---
+
+The **Status Warnings** section controls messages that reflect your current healer state rather than the outcome of a specific spell cast. Most of these warnings are **broadcast to your party or raid** rather than whispered to an individual player.
+
+<Note>
+  Status warnings use the appropriate group channel automatically: `RAID` for raid groups, `INSTANCE_CHAT` for Dungeon Finder groups, and `PARTY` for regular party groups. If you are not in any group, the broadcast is suppressed.
+</Note>
+
+---
+
+## Incapacitated
+
+| Setting | Key | Default |
+|---|---|---|
+| Enabled | `CHYconfig.DoLostControl` | `false` |
+| Lost message | `CHYconfig.LostControl` | `I've been incapacitated and can't heal!` |
+| Regained message | `CHYconfig.GainedControl` | `I've recovered and can heal again.` |
+| Interval | `CHYconfig.LostControlInterval` | `30` seconds |
+
+Broadcasts to your group when you lose player control — for example when you are stunned, feared, charmed, or otherwise incapacitated. A second message broadcasts when you regain control, so your group knows you can resume healing.
+
+Both the lost-control and regained-control messages are configurable separately in the options panel.
+
+<Note>
+  Using a flight master closes the taxi map immediately before control is transferred to the taxi system. This causes `PLAYER_CONTROL_LOST` to fire before `UnitOnTaxi` returns `true`. To avoid a false incapacitation broadcast every time you take a flight path, the addon ignores any control loss that occurs within 2 seconds of the taxi map closing.
+</Note>
+
+---
+
+## Target immune
+
+| Setting | Key | Default |
+|---|---|---|
+| Enabled | `CHYconfig.DoImmune` | `false` |
+| Message | `CHYconfig.Immune` | `I tried to cast %s on you but you're immune!` |
+| Interval | `CHYconfig.ImmuneInterval` | `30` seconds |
+
+Whispers the target when your spell is blocked because the target is immune to it. This can happen when a player uses an immunity ability (such as Divine Shield), when a mechanic makes them immune to a damage type, or when the target has a buff that prevents the specific spell from landing.
+
+The `%s` placeholder is replaced with the name of the spell that was blocked.
+
+**Example whisper:**
+> I tried to cast Rejuvenation on you but you're immune!
+
+---
+
+## Low mana
+
+| Setting | Key | Default |
+|---|---|---|
+| Enabled | `CHYconfig.DoLowMana` | `false` |
+| Message | `CHYconfig.LowMana` | `I'm low on mana and may not be able to heal!` |
+| Threshold | `CHYconfig.LowManaThreshold` | `20` (percent) |
+| Interval | `CHYconfig.LowManaInterval` | `30` seconds |
+
+Broadcasts to your group when your mana percentage drops at or below the configured threshold. This warning is not a whisper — it goes to the whole group so your raid lead or teammates can adjust strategy.
+
+The threshold field accepts a percentage value (for example, `20` means 20%). The broadcast fires once when your mana crosses the threshold going downward.
+
+<Tip>
+  The addon uses a **hysteresis buffer** to avoid rapid repeated broadcasts if your mana hovers near the threshold. Once the low-mana warning fires, it does not fire again until your mana recovers to at least **threshold + 5%**. For example, with a 20% threshold, the warning resets only when your mana climbs back above 25%.
+</Tip>
+
+The low-mana state also resets automatically when you leave combat.

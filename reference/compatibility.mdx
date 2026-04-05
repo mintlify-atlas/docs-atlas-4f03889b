@@ -1,0 +1,89 @@
+---
+title: "Compatibility"
+description: "WoW version support, healing frame compatibility, and API details."
+---
+
+## WoW version
+
+Can't Heal You is built for **WoW Midnight** (Interface `120001`, build `12.0.1.66192`). It was updated for this version by Kroth (Haomarush), based on the original addon by Travis S. Casey.
+
+<Note>
+The version number in the `.toc` file is set to `@project-version@`. This token is replaced by the packaging tool (CurseForge / Wago packager) when the addon is published. Check [Wago.io](https://addons.wago.io/addons/canthealyou) or [CurseForge](https://www.curseforge.com/wow/addons/cant-heal-you-for-midnight) for the latest released version.
+</Note>
+
+---
+
+## Healing frame compatibility
+
+Can't Heal You works with any healing addon or casting method that triggers standard WoW spellcast events. You do not need to configure anything differently depending on how you heal.
+
+<CardGroup cols={2}>
+  <Card title="Healbot" icon="heart-pulse">
+    Fully compatible. Healbot clicks fire the same `UNIT_SPELLCAST_SENT` event as any other cast.
+  </Card>
+  <Card title="Grid + Clique" icon="grid-2x2">
+    Fully compatible. Clique bindings cast spells through the standard spell system.
+  </Card>
+  <Card title="Grid2 + Clique" icon="grid-2x2-plus">
+    Fully compatible. Same event pipeline as Grid + Clique.
+  </Card>
+  <Card title="VuhDo" icon="layout-dashboard">
+    Fully compatible. VuhDo's built-in cast bindings use the standard event system.
+  </Card>
+  <Card title="ElvUI raid frames" icon="layout-grid">
+    Fully compatible. ElvUI replaces the visual frames but uses standard WoW spellcast events.
+  </Card>
+  <Card title="Blizzard raid and party frames" icon="shield">
+    Fully compatible. The default UI frames are fully supported.
+  </Card>
+</CardGroup>
+
+**Macro-based casting** is also fully compatible. Any `/cast` or `/use` command in a macro triggers the same game events.
+
+### Why it works universally
+
+Can't Heal You registers for events at the WoW engine level — `UNIT_SPELLCAST_SENT` and `UI_ERROR_MESSAGE`. These events fire for every spell cast, regardless of which addon or UI element initiated the cast. Can't Heal You does not hook into any specific addon's functions, so there is nothing to break when other addons update.
+
+---
+
+## Modern API compatibility
+
+The addon handles both the modern WoW API and the legacy API, using the modern version when available and falling back gracefully otherwise.
+
+| Function used | Modern API | Legacy fallback |
+|---|---|---|
+| Get spell info by ID | `C_Spell.GetSpellInfo(spellID)` | `GetSpellInfo(spellID)` |
+| Check spell range | `C_Spell.IsSpellInRange(spell, unit)` | `IsSpellInRange(spell, unit)` |
+| Read addon metadata | `C_AddOns.GetAddOnMetadata(name, field)` | `GetAddOnMetadata(name, field)` |
+| Register options panel | `Settings.RegisterCanvasLayoutCategory(frame, name)` | `InterfaceOptions_AddCategory(frame)` |
+
+The legacy APIs listed above were removed in WoW Midnight. The fallback paths are retained for compatibility with anyone running the addon on a private server or older client.
+
+---
+
+## LFG and instance group support
+
+WoW has two party category types: `LE_PARTY_CATEGORY_HOME` (normal groups) and `LE_PARTY_CATEGORY_INSTANCE` (dungeon finder / LFG groups). The standard `IsInGroup()`, `UnitInParty()`, and `UnitInRaid()` functions only check the home category by default and will miss players in a dungeon finder group.
+
+Can't Heal You explicitly checks both categories throughout:
+
+- `IsInAnyGroup()` — checks `IsInGroup(HOME)` and `IsInGroup(INSTANCE)`
+- `IsInAnyRaid()` — checks `IsInRaid(HOME)` and `IsInRaid(INSTANCE)`
+- `UnitIsInMyGroup(unit)` — iterates instance party/raid slots when the standard functions return false
+
+When broadcasting to a dungeon finder group, the addon uses the `INSTANCE_CHAT` channel rather than `PARTY`.
+
+---
+
+## Saved variables
+
+Can't Heal You stores configuration in two separate saved variable tables, declared in the `.toc` file:
+
+| Variable | Scope | Purpose |
+|---|---|---|
+| `CHYconfig` | Per-character (`SavedVariablesPerCharacter`) | Active configuration for the current character |
+| `CantHealYou_Config` | Global (`SavedVariables`) | Default values copied to new characters on first login |
+
+When a new character loads the addon for the first time, their `CHYconfig` is initialized from `CantHealYou_Config` if it exists. Changes you make in the options panel are saved to `CHYconfig` only — they do not update the global defaults.
+
+Use `/chy reset` to reset the current character's config to defaults, or `/chy resetall` to reset both the current character's config and the global defaults.

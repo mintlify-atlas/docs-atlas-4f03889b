@@ -1,0 +1,51 @@
+{
+  "projectType": "general",
+  "projectName": "Can't Heal You",
+  "projectDescription": "A World of Warcraft addon that automatically whispers players when you can't heal or buff them due to line-of-sight, range, or other combat conditions.",
+  "theme": "almond",
+  "primaryColor": "#c4242c",
+  "lightColor": "#7c8482",
+  "darkColor": "#100d0e",
+  "navigation": {
+    "groups": [
+      {
+        "group": "Get Started",
+        "pages": ["introduction", "installation", "quickstart"]
+      },
+      {
+        "group": "Configuration",
+        "pages": ["configuration/general", "configuration/spell-warnings", "configuration/status-warnings", "configuration/externals"]
+      },
+      {
+        "group": "Commands & Macros",
+        "pages": ["commands", "manual-warning"]
+      },
+      {
+        "group": "Reference",
+        "pages": ["reference/warnings-explained", "reference/compatibility", "reference/troubleshooting", "reference/changelog"]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Automatic whisper to out-of-range or out-of-LOS targets",
+    "Buff bounce detection (higher-rank buff already on target)",
+    "Incapacitation announcements (stun, silence, sheep) to party/raid",
+    "Interrupted cast notifications",
+    "Target immune detection",
+    "Low mana broadcast to group",
+    "External cooldown announcements (Ironbark, Pain Suppression, etc.)",
+    "Per-character configuration with per-message-type throttling intervals",
+    "Healer spec/role detection to gate notifications",
+    "Works with Healbot, Grid+Clique, and all casting methods",
+    "/chyw macro command for forced range checks",
+    "In-game options panel accessible via /chy or Game Menu > Interface > Addons"
+  ],
+  "publicApiSurface": [
+    "/chy — open/close the options panel",
+    "/chy help — show available commands",
+    "/chy debug — toggle debug mode",
+    "/chy reset — reset current character config to defaults",
+    "/chy resetall — reset all characters config to defaults",
+    "/chyw [spell] — manually test if target is in range of spell"
+  ]
+}

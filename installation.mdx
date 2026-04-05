@@ -1,0 +1,120 @@
+---
+title: "Installation"
+description: "Install Can't Heal You from CurseForge or Wago.io using an addon manager or manually."
+keywords: ["install", "curseforge", "wago", "addon manager", "wow addons folder", "midnight"]
+---
+
+Can't Heal You is available on two addon hosting platforms. You can install it with an addon manager (recommended) or by copying the files manually.
+
+<Note>
+  Can't Heal You requires **WoW Midnight** (Interface version 120001, patch 12.0.1). It will not load on older game versions.
+</Note>
+
+## Where to download
+
+- **Wago.io:** [addons.wago.io/addons/canthealyou](https://addons.wago.io/addons/canthealyou)
+- **CurseForge:** [curseforge.com/wow/addons/cant-heal-you-for-midnight](https://www.curseforge.com/wow/addons/cant-heal-you-for-midnight)
+
+## Installation methods
+
+<Tabs>
+  <Tab title="CurseForge App">
+    The CurseForge App manages downloads, updates, and game integration for you. This is the easiest way to stay current.
+
+    <Steps>
+      <Step title="Install the CurseForge App">
+        Download and install the CurseForge App from [curseforge.com](https://www.curseforge.com/download/app) if you haven't already. Launch it and sign in to your account.
+      </Step>
+      <Step title="Select World of Warcraft">
+        In the CurseForge App, click **World of Warcraft** from the game library. Make sure your installation is detected correctly.
+      </Step>
+      <Step title="Search for the addon">
+        Click the **Search** tab and type `Can't Heal You` in the search box. Look for the result titled **Can't Heal You for Midnight** by Kroth (Haomarush).
+      </Step>
+      <Step title="Install">
+        Click **Install** on the addon listing. The app downloads the latest version and places it in the correct folder automatically.
+      </Step>
+      <Step title="Launch the game">
+        Start World of Warcraft through the CurseForge App or Battle.net launcher. The addon loads automatically — no additional steps needed.
+      </Step>
+    </Steps>
+
+    <Tip>
+      The CurseForge App can keep Can't Heal You up to date automatically. Enable **Auto-update** in the app's addon settings to ensure you always have the latest version.
+    </Tip>
+  </Tab>
+  <Tab title="Manual install">
+    If you prefer not to use an addon manager, you can install the addon by extracting it directly into your WoW AddOns folder.
+
+    <Steps>
+      <Step title="Download the zip file">
+        Go to [Wago.io](https://addons.wago.io/addons/canthealyou) or [CurseForge](https://www.curseforge.com/wow/addons/cant-heal-you-for-midnight) and click the download button to get the latest `.zip` file.
+      </Step>
+      <Step title="Locate your WoW AddOns folder">
+        Find the `AddOns` folder for your WoW installation. The path depends on your operating system:
+
+        **Windows:**
+        ```
+        C:\Program Files (x86)\World of Warcraft\_retail_\Interface\AddOns\
+        ```
+
+        **macOS:**
+        ```
+        /Applications/World of Warcraft/_retail_/Interface/AddOns/
+        ```
+
+        If you installed WoW in a custom location, navigate to that path instead and follow the same `_retail_\Interface\AddOns\` structure.
+      </Step>
+      <Step title="Extract the addon">
+        Extract the contents of the zip file into the `AddOns` folder. After extraction you should have a folder named `CantHealYou` inside `AddOns`:
+
+        ```
+        AddOns/
+        └── CantHealYou/
+            ├── CantHealYou.lua
+            ├── CantHealYou.toc
+            ├── CantHealYou.xml
+            └── localization-en.lua
+        ```
+
+        <Warning>
+          Do not nest the folder inside another folder. The `.toc` file must be directly inside `AddOns\CantHealYou\`, not `AddOns\CantHealYou\CantHealYou\`.
+        </Warning>
+      </Step>
+      <Step title="Launch the game">
+        Start World of Warcraft. The addon will be available immediately. If the game was already running, you need to reload the UI with `/reload` or restart the game client.
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+## Verify the addon is enabled
+
+After launching the game, confirm Can't Heal You is active before logging in:
+
+<Steps>
+  <Step title="Open the addon list">
+    On the Character Select screen, click the **AddOns** button in the lower-left corner of the screen.
+  </Step>
+  <Step title="Find Can't Heal You">
+    Scroll through the list and locate **Can't Heal You**. The checkbox next to it should be checked. If it isn't, check it now.
+  </Step>
+  <Step title="Log in">
+    Select your character and enter the world. Can't Heal You loads silently in the background — you won't see a confirmation message unless you type `/chy` to open the options panel.
+  </Step>
+</Steps>
+
+<Note>
+  The addon list on the Character Select screen shows addons per-character. If you have multiple characters, verify the addon is enabled for each one you want to use it on.
+</Note>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    See what works out of the box and make your first configuration changes
+  </Card>
+  <Card title="Configuration" icon="sliders" href="/configuration/general">
+    Explore all available settings in detail
+  </Card>
+</CardGroup>

@@ -1,0 +1,82 @@
+---
+title: "Spell warnings"
+description: "Configure whisper messages sent when your spell fails mid-cast due to range, line of sight, interruption, or a buff conflict."
+---
+
+The **Spell Warnings** section controls messages sent directly to your target when a spell cast fails for a specific reason. Each warning type has three controls:
+
+- **Enable checkbox** — whether this warning type is active
+- **Message** — the text whispered to the target (`%s` is replaced with the spell name at runtime)
+- **Interval (s)** — minimum seconds between repeated warnings to the same player for the same warning type
+
+Throttling is tracked per player per warning type independently, so a player receiving an out-of-range warning does not affect when they can receive a line-of-sight warning.
+
+## The `%s` placeholder
+
+Every message field that contains `%s` will have that placeholder replaced with the name of the spell you were casting when the failure occurred. For example, if you were casting **Flash of Light** and the target was out of range, the message `I'm casting %s on you, but you're out of range!` becomes:
+
+> I'm casting Flash of Light on you, but you're out of range!
+
+---
+
+## Out of range
+
+| Setting | Key | Default |
+|---|---|---|
+| Enabled | `CHYconfig.DoOutOfRange` | `true` |
+| Message | `CHYconfig.OutOfRange` | `I'm casting %s on you, but you're out of range!` |
+| Interval | `CHYconfig.OutOfRangeInterval` | `10` seconds |
+
+Sent when your spell fails because the target moved out of your maximum cast range while the cast was in flight. This is one of the most common failure reasons in movement-heavy encounters.
+
+**Example whisper:**
+> I'm casting Renew on you, but you're out of range!
+
+---
+
+## Line of sight
+
+| Setting | Key | Default |
+|---|---|---|
+| Enabled | `CHYconfig.DoLineOfSight` | `true` |
+| Message | `CHYconfig.LineOfSight` | `I'm casting %s on you, but you're not in line of sight!` |
+| Interval | `CHYconfig.LineOfSightInterval` | `10` seconds |
+
+Sent when your spell fails because terrain, a pillar, or another object is blocking the direct path between you and your target.
+
+**Example whisper:**
+> I'm casting Prayer of Mending on you, but you're not in line of sight!
+
+---
+
+## Buff bounced
+
+| Setting | Key | Default |
+|---|---|---|
+| Enabled | `CHYconfig.DoAuraBounced` | `false` |
+| Message | `CHYconfig.AuraBounced` | `I'm casting %s on you, but a more powerful version is already on you.` |
+| Interval | `CHYconfig.AuraBouncedInterval` | `30` seconds |
+
+Sent when you attempt to apply a buff but the target already has a higher-rank or more powerful version of the same aura. The spell is not applied and the GCD is consumed.
+
+**Example whisper:**
+> I'm casting Mark of the Wild on you, but a more powerful version is already on you.
+
+---
+
+## Interrupted
+
+| Setting | Key | Default |
+|---|---|---|
+| Enabled | `CHYconfig.DoInterrupted` | `false` |
+| Message | `CHYconfig.Interrupted` | `I was interrupted while casting %s on you!` |
+| Interval | `CHYconfig.InterruptedInterval` | `10` seconds |
+
+Sent when your cast is interrupted by an enemy ability while you are in combat.
+
+**Example whisper:**
+> I was interrupted while casting Holy Light on you!
+
+<Note>
+  This warning only fires when you are **stationary** (movement speed is zero) **and** in active combat. Both conditions must be true. This filter avoids false positives caused by canceling your own cast by moving — a deliberate action that produces the same `SPELL_FAILED_INTERRUPTED` error as an enemy interrupt. If you were standing still in combat when the cast stopped, the addon treats it as an external interrupt and sends the whisper. Out-of-combat interruptions are never reported.
+</Note>
